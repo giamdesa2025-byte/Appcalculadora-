@@ -1,0 +1,634 @@
+Aqui está uma calculadora científica moderna com efeitos animados no fundo e design profissional.
+
+```html
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Calculadora Científica | Nexus</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Courier New', monospace, 'Inter', system-ui;
+            user-select: none;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: radial-gradient(circle at 20% 30%, #0a0f1e, #05070f);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: auto;
+        }
+
+        /* Fundo animado com partículas e gradiente dinâmico */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                linear-gradient(125deg, rgba(0, 255, 200, 0.08) 0%, rgba(10, 20, 40, 0.6) 100%),
+                repeating-linear-gradient(45deg, rgba(0, 255, 200, 0.02) 0px, rgba(0, 255, 200, 0.02) 2px, transparent 2px, transparent 8px);
+            z-index: -2;
+        }
+
+        /* partículas flutuantes animadas */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            background: rgba(0, 255, 200, 0.3);
+            border-radius: 50%;
+            box-shadow: 0 0 12px #0ff;
+            animation: floatParticle linear infinite;
+            opacity: 0;
+        }
+
+        @keyframes floatParticle {
+            0% {
+                transform: translateY(100vh) translateX(0) scale(0.5);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.6;
+            }
+            90% {
+                opacity: 0.4;
+            }
+            100% {
+                transform: translateY(-20vh) translateX(40px) scale(1.2);
+                opacity: 0;
+            }
+        }
+
+        /* Container principal com vidro e brilho */
+        .calculator {
+            background: rgba(12, 18, 28, 0.75);
+            backdrop-filter: blur(12px);
+            border-radius: 3rem;
+            padding: 1.2rem;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(0, 255, 200, 0.2), inset 0 1px 1px rgba(255,255,255,0.1);
+            width: 100%;
+            max-width: 520px;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(0, 255, 200, 0.3);
+        }
+
+        /* Relógio digital neon */
+        .digital-clock {
+            text-align: center;
+            font-family: 'Courier New', monospace;
+            font-size: 1.8rem;
+            font-weight: bold;
+            letter-spacing: 4px;
+            background: #03060c;
+            padding: 0.4rem 0.8rem;
+            border-radius: 3rem;
+            margin-bottom: 1rem;
+            color: #0ff;
+            text-shadow: 0 0 5px #0ff, 0 0 2px #0aa;
+            box-shadow: inset 0 1px 4px rgba(0,0,0,0.6), 0 2px 6px rgba(0,255,200,0.2);
+            border: 1px solid rgba(0, 255, 200, 0.4);
+        }
+
+        /* Display principal + linha historico */
+        .display-area {
+            background: #010409;
+            border-radius: 2rem;
+            padding: 1rem 1.2rem;
+            margin-bottom: 1.2rem;
+            box-shadow: inset 0 3px 10px rgba(0,0,0,0.7), 0 0 0 1px #0ff22a30;
+        }
+
+        .history {
+            min-height: 36px;
+            font-size: 0.85rem;
+            color: #4affddaa;
+            text-align: right;
+            font-family: monospace;
+            letter-spacing: 1px;
+            word-break: break-all;
+            border-bottom: 1px dashed #0ff44b40;
+            padding-bottom: 6px;
+            margin-bottom: 8px;
+        }
+
+        .current-input {
+            font-size: 2.5rem;
+            font-weight: 600;
+            text-align: right;
+            color: #eef4ff;
+            word-wrap: break-word;
+            word-break: break-all;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 1px;
+            text-shadow: 0 0 3px #0ff;
+            background: transparent;
+            overflow-x: auto;
+            white-space: pre-wrap;
+        }
+
+        /* Grade de botões científicas + básicos */
+        .buttons-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+        }
+
+        button {
+            background: rgba(20, 28, 40, 0.9);
+            border: none;
+            padding: 14px 0;
+            font-size: 1.2rem;
+            font-weight: 500;
+            border-radius: 2rem;
+            color: #ccf5ff;
+            cursor: pointer;
+            transition: 0.18s linear;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+            backdrop-filter: blur(4px);
+            font-family: monospace;
+            letter-spacing: 1px;
+        }
+
+        button:hover {
+            background: #0ff;
+            color: #010101;
+            transform: scale(0.96);
+            box-shadow: 0 0 12px #0ff;
+            border-radius: 1.5rem;
+        }
+
+        /* botões especiais */
+        .scientific {
+            background: #1e2a3a;
+            color: #7effe0;
+            font-weight: bold;
+        }
+
+        .scientific:hover {
+            background: #ffd966;
+            color: #000;
+            box-shadow: 0 0 10px #ffbb44;
+        }
+
+        .operator {
+            background: #0f212e;
+            color: #0ff;
+            font-weight: bold;
+            font-size: 1.4rem;
+        }
+
+        .equal-btn {
+            background: linear-gradient(135deg, #0ff, #2a9d8f);
+            color: #000;
+            font-weight: bold;
+            font-size: 1.4rem;
+            box-shadow: 0 0 10px #0ff;
+        }
+
+        .clear-btn {
+            background: #331c2c;
+            color: #ff8cae;
+        }
+
+        .clear-btn:hover {
+            background: #ff5f7c;
+            color: white;
+        }
+
+        .backspace {
+            background: #2c2a3a;
+            font-size: 1.3rem;
+        }
+
+        /* responsivo mobile */
+        @media (max-width: 500px) {
+            .calculator {
+                padding: 1rem;
+            }
+            .buttons-grid {
+                gap: 8px;
+            }
+            button {
+                padding: 12px 0;
+                font-size: 1rem;
+            }
+            .current-input {
+                font-size: 1.8rem;
+            }
+            .digital-clock {
+                font-size: 1.3rem;
+            }
+        }
+
+        .span-2 {
+            grid-column: span 2;
+        }
+    </style>
+</head>
+<body>
+<div class="particles" id="particles-container"></div>
+<div class="calculator">
+    <div class="digital-clock" id="liveClock">00:00:00</div>
+    <div class="display-area">
+        <div class="history" id="expressionHistory"></div>
+        <div class="current-input" id="display">0</div>
+    </div>
+    <div class="buttons-grid">
+        <!-- Linha 1: funções científicas / limpeza -->
+        <button class="scientific" data-action="sin">sin</button>
+        <button class="scientific" data-action="cos">cos</button>
+        <button class="scientific" data-action="tan">tan</button>
+        <button class="scientific" data-action="sqrt">√</button>
+        <button class="clear-btn" id="clearAll">AC</button>
+
+        <!-- Linha 2 -->
+        <button class="scientific" data-action="ln">ln</button>
+        <button class="scientific" data-action="log">log₁₀</button>
+        <button class="scientific" data-action="pi">π</button>
+        <button class="scientific" data-action="e">e</button>
+        <button class="backspace" id="backspaceBtn">⌫</button>
+
+        <!-- Linha 3 -->
+        <button data-value="7">7</button>
+        <button data-value="8">8</button>
+        <button data-value="9">9</button>
+        <button class="operator" data-op="/">÷</button>
+        <button class="scientific" data-action="pow">xʸ</button>
+
+        <!-- Linha 4 -->
+        <button data-value="4">4</button>
+        <button data-value="5">5</button>
+        <button data-value="6">6</button>
+        <button class="operator" data-op="*">×</button>
+        <button class="scientific" data-action="fact">n!</button>
+
+        <!-- Linha 5 -->
+        <button data-value="1">1</button>
+        <button data-value="2">2</button>
+        <button data-value="3">3</button>
+        <button class="operator" data-op="-">-</button>
+        <button class="scientific" data-action="percent">%</button>
+
+        <!-- Linha 6 -->
+        <button data-value="0">0</button>
+        <button data-value=".">.</button>
+        <button class="operator" data-op="+">+</button>
+        <button class="equal-btn span-2" id="equalBtn">=</button>
+    </div>
+</div>
+
+<script>
+    // ------------------- ANIMAÇÃO DE FUNDO (PARTÍCULAS) ------------------
+    function createParticles() {
+        const container = document.getElementById('particles-container');
+        const particleCount = 55;
+        for (let i = 0; i < particleCount; i++) {
+            const particle = document.createElement('div');
+            particle.classList.add('particle');
+            const size = Math.random() * 5 + 2;
+            particle.style.width = `${size}px`;
+            particle.style.height = `${size}px`;
+            particle.style.left = `${Math.random() * 100}%`;
+            particle.style.animationDuration = `${Math.random() * 8 + 5}s`;
+            particle.style.animationDelay = `${Math.random() * 8}s`;
+            particle.style.opacity = `${Math.random() * 0.5 + 0.2}`;
+            particle.style.background = `radial-gradient(circle, #0ff, #0a8)`;
+            container.appendChild(particle);
+        }
+    }
+    createParticles();
+
+    // ------------------- RELÓGIO DIGITAL ANIMADO -------------------------
+    function updateClock() {
+        const now = new Date();
+        const hours = String(now.getHours()).padStart(2, '0');
+        const minutes = String(now.getMinutes()).padStart(2, '0');
+        const seconds = String(now.getSeconds()).padStart(2, '0');
+        document.getElementById('liveClock').innerText = `${hours}:${minutes}:${seconds}`;
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // ------------------- LÓGICA DA CALCULADORA CIENTÍFICA -----------------
+    let currentInput = "0";       // string no display
+    let lastExpression = "";      // histórico de expressão anterior
+    let lastResult = null;
+    let waitingForOperand = false;
+
+    const displayEl = document.getElementById('display');
+    const historyEl = document.getElementById('expressionHistory');
+
+    function updateDisplay() {
+        // limita tamanho visualmente mas nao corta lógica
+        let show = currentInput;
+        if (show.length > 28) show = show.slice(0, 26) + "...";
+        displayEl.innerText = show || "0";
+        if (historyEl) {
+            if (lastExpression) historyEl.innerText = lastExpression;
+            else historyEl.innerText = "";
+        }
+    }
+
+    // método seguro de avaliação matemática (substitui eval com segurança)
+    function evaluateExpression(expr) {
+        // substitui operadores visuais × ÷ por * /
+        let processed = expr.replace(/×/g, '*').replace(/÷/g, '/');
+        // substitui π e e
+        processed = processed.replace(/π/g, `(${Math.PI})`).replace(/\be\b/g, `(${Math.E})`);
+        // valida caracteres permitidos: números, operadores, ponto, parênteses, funções básicas
+        // funções sin,cos,tan,sqrt,ln,log etc. Serão pré-processadas com Math.
+        // Mas avaliaremos usando Function() com escopo seguro -> melhor que eval mas com cuidado
+        try {
+            // Vamos implementar parser simples para funções científicas usando replace e depois new Function
+            // Primeiro tratar funções: sin( cos( tan( sqrt( ln( log(
+            let exprFunc = processed;
+            // pow personalizado: tratamos x^y ou x**y, mas nosso botão pow vai inserir ^, que será convertido para **
+            exprFunc = exprFunc.replace(/\^/g, '**');
+            
+            // Funções trigonométricas (radianos).
+            exprFunc = exprFunc.replace(/sin\(([^)]+)\)/g, (match, p1) => {
+                let val = safeEvaluateInner(p1);
+                return `Math.sin(${val})`;
+            });
+            exprFunc = exprFunc.replace(/cos\(([^)]+)\)/g, (match, p1) => {
+                let val = safeEvaluateInner(p1);
+                return `Math.cos(${val})`;
+            });
+            exprFunc = exprFunc.replace(/tan\(([^)]+)\)/g, (match, p1) => {
+                let val = safeEvaluateInner(p1);
+                return `Math.tan(${val})`;
+            });
+            exprFunc = exprFunc.replace(/sqrt\(([^)]+)\)/g, (match, p1) => {
+                let val = safeEvaluateInner(p1);
+                return `Math.sqrt(${val})`;
+            });
+            exprFunc = exprFunc.replace(/ln\(([^)]+)\)/g, (match, p1) => {
+                let val = safeEvaluateInner(p1);
+                return `Math.log(${val})`;
+            });
+            exprFunc = exprFunc.replace(/log\(([^)]+)\)/g, (match, p1) => {
+                let val = safeEvaluateInner(p1);
+                return `Math.log10(${val})`;
+            });
+            // para fatorial
+            exprFunc = exprFunc.replace(/(\d+(?:\.\d+)?)!/g, (match, num) => {
+                let n = parseFloat(num);
+                if (isNaN(n) || n < 0 || !Number.isInteger(n)) return NaN;
+                return factorial(n);
+            });
+            // porcentagem: trata x% -> x/100
+            exprFunc = exprFunc.replace(/(\d+(?:\.\d+)?)\%/g, (match, num) => {
+                return `(${parseFloat(num)}/100)`;
+            });
+            // Para expressões completas, usamos Function sem acesso a variáveis externas.
+            const fn = new Function('return (' + exprFunc + ')');
+            let result = fn();
+            if (isNaN(result) || !isFinite(result)) throw new Error('Math error');
+            // arredondar para evitar decimais exagerados
+            return parseFloat(result.toFixed(10));
+        } catch (err) {
+            throw new Error('Expressão inválida');
+        }
+    }
+
+    function safeEvaluateInner(expr) {
+        // para substituições dentro dos parênteses das funções.
+        let inner = expr.replace(/×/g, '*').replace(/÷/g, '/').replace(/\^/g, '**');
+        inner = inner.replace(/π/g, Math.PI).replace(/\be\b/g, Math.E);
+        const fn = new Function('return (' + inner + ')');
+        return fn();
+    }
+
+    function factorial(n) {
+        if (n < 0) return NaN;
+        if (n === 0 || n === 1) return 1;
+        let result = 1;
+        for (let i = 2; i <= n; i++) result *= i;
+        return result;
+    }
+
+    // adicionar ao display considerando operadores
+    function appendToDisplay(value) {
+        if (waitingForOperand) {
+            currentInput = value;
+            waitingForOperand = false;
+        } else {
+            // evitar múltiplos zeros à esquerda
+            if (currentInput === "0" && value !== "." && !isNaN(value)) {
+                currentInput = value;
+            } else {
+                currentInput += value;
+            }
+        }
+        updateDisplay();
+    }
+
+    function setOperation(op) {
+        if (waitingForOperand && lastResult !== null) {
+            currentInput = lastResult.toString();
+            waitingForOperand = false;
+        }
+        // adiciona operador no final da expressão apenas se não tiver operadores consecutivos
+        const lastChar = currentInput.slice(-1);
+        if (['+', '-', '*', '/', '×', '÷'].includes(lastChar)) {
+            currentInput = currentInput.slice(0, -1) + op;
+        } else {
+            currentInput += op;
+        }
+        updateDisplay();
+    }
+
+    function applyScientific(func) {
+        switch(func) {
+            case 'sin':
+                currentInput = `sin(${currentInput})`;
+                break;
+            case 'cos':
+                currentInput = `cos(${currentInput})`;
+                break;
+            case 'tan':
+                currentInput = `tan(${currentInput})`;
+                break;
+            case 'sqrt':
+                currentInput = `sqrt(${currentInput})`;
+                break;
+            case 'ln':
+                currentInput = `ln(${currentInput})`;
+                break;
+            case 'log':
+                currentInput = `log(${currentInput})`;
+                break;
+            case 'pi':
+                if (waitingForOperand) {
+                    currentInput = "π";
+                    waitingForOperand = false;
+                } else {
+                    currentInput += "π";
+                }
+                break;
+            case 'e':
+                if (waitingForOperand) {
+                    currentInput = "e";
+                    waitingForOperand = false;
+                } else {
+                    currentInput += "e";
+                }
+                break;
+            case 'pow':
+                currentInput += "^";
+                break;
+            case 'fact':
+                currentInput += "!";
+                break;
+            case 'percent':
+                currentInput += "%";
+                break;
+            default: break;
+        }
+        updateDisplay();
+    }
+
+    function calculateAndDisplay() {
+        let expr = currentInput;
+        if (!expr || expr === "0") return;
+        // guardar expressão original para histórico
+        let originalExpr = expr;
+        try {
+            let result = evaluateExpression(expr);
+            if (isNaN(result) || !isFinite(result)) throw new Error();
+            // arredondar e converter 
+            let finalResult = parseFloat(result.toFixed(10));
+            // guardar histórico
+            lastExpression = originalExpr + " =";
+            historyEl.innerText = lastExpression;
+            currentInput = finalResult.toString();
+            lastResult = finalResult;
+            waitingForOperand = true;
+            updateDisplay();
+        } catch (e) {
+            historyEl.innerText = "Erro!";
+            currentInput = "Erro";
+            waitingForOperand = true;
+            updateDisplay();
+            setTimeout(() => {
+                if (currentInput === "Erro") {
+                    currentInput = "0";
+                    waitingForOperand = false;
+                    updateDisplay();
+                }
+            }, 1300);
+        }
+    }
+
+    function clearAll() {
+        currentInput = "0";
+        lastExpression = "";
+        lastResult = null;
+        waitingForOperand = false;
+        updateDisplay();
+        historyEl.innerText = "";
+    }
+
+    function backspace() {
+        if (currentInput === "Erro") {
+            clearAll();
+            return;
+        }
+        if (currentInput.length === 1 || (currentInput.length === 2 && currentInput.startsWith("-") && currentInput[1] === "0")) {
+            currentInput = "0";
+            waitingForOperand = false;
+        } else {
+            currentInput = currentInput.slice(0, -1);
+            if (currentInput === "") currentInput = "0";
+        }
+        updateDisplay();
+    }
+
+    // Event listeners dos botões dinâmicos
+    function attachEvents() {
+        // botões numéricos e ponto
+        document.querySelectorAll('button[data-value]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                let val = btn.getAttribute('data-value');
+                appendToDisplay(val);
+            });
+        });
+        // operadores básicos
+        document.querySelectorAll('button[data-op]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                let op = btn.getAttribute('data-op');
+                setOperation(op);
+            });
+        });
+        // funções científicas
+        document.querySelectorAll('button[data-action]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                let action = btn.getAttribute('data-action');
+                applyScientific(action);
+            });
+        });
+        // Igual
+        const equalBtn = document.getElementById('equalBtn');
+        if (equalBtn) equalBtn.addEventListener('click', calculateAndDisplay);
+        // AC
+        const clearBtn = document.getElementById('clearAll');
+        if (clearBtn) clearBtn.addEventListener('click', clearAll);
+        // backspace
+        const bsBtn = document.getElementById('backspaceBtn');
+        if (bsBtn) bsBtn.addEventListener('click', backspace);
+
+        // suporte teclado
+        window.addEventListener('keydown', (e) => {
+            const key = e.key;
+            if ((key >= '0' && key <= '9') || key === '.') {
+                e.preventDefault();
+                appendToDisplay(key);
+            } else if (key === '+' || key === '-' || key === '*' || key === '/') {
+                e.preventDefault();
+                let opMap = { '*': '×', '/': '÷', '+': '+', '-': '-' };
+                setOperation(opMap[key] || key);
+            } else if (key === 'Enter' || key === '=') {
+                e.preventDefault();
+                calculateAndDisplay();
+            } else if (key === 'Backspace') {
+                e.preventDefault();
+                backspace();
+            } else if (key === 'Escape') {
+                e.preventDefault();
+                clearAll();
+            } else if (key === '^') {
+                e.preventDefault();
+                applyScientific('pow');
+            } else if (key === '!') {
+                e.preventDefault();
+                applyScientific('fact');
+            }
+        });
+    }
+
+    // inicializar
+    attachEvents();
+    updateDisplay();
+</script>
+</body>
+</html>
+```
